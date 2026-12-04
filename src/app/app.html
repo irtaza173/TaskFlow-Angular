@@ -1,0 +1,97 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">TF</span>
+    <div>
+      <h1>TaskFlow</h1>
+      <p>{{ store.stats().done }} / {{ store.stats().total }} done · {{ store.stats().overdue }} overdue</p>
+    </div>
+  </div>
+
+  <div class="progress" [attr.aria-label]="store.stats().progress + '% complete'">
+    <div class="bar" [style.width.%]="store.stats().progress"></div>
+    <span>{{ store.stats().progress }}%</span>
+  </div>
+
+  <button class="primary" (click)="openNew()">＋ New task</button>
+</header>
+
+<section class="toolbar">
+  <input
+    class="search"
+    type="search"
+    placeholder="Search tasks…"
+    [ngModel]="store.search()"
+    (ngModelChange)="store.search.set($event)"
+  />
+  <div class="chips" role="radiogroup" aria-label="Priority filter">
+    @for (p of priorities; track p) {
+      <button
+        role="radio"
+        [attr.aria-checked]="store.priorityFilter() === p"
+        [class.on]="store.priorityFilter() === p"
+        [class]="'chip prio-' + p"
+        (click)="store.priorityFilter.set(p)"
+      >{{ p }}</button>
+    }
+  </div>
+  <div class="chips tags">
+    @for (tag of store.allTags(); track tag) {
+      <button class="chip tag" [class.on]="store.tagFilter() === tag" (click)="toggleTag(tag)">#{{ tag }}</button>
+    }
+  </div>
+  @if (store.isFiltered()) {
+    <button class="ghost" (click)="clearFilters()">Clear filters</button>
+  }
+</section>
+
+<main class="board" cdkDropListGroup>
+  @for (col of columns; track col.id) {
+    <section class="column" [attr.data-col]="col.id">
+      <header>
+        <h2>{{ col.emoji }} {{ col.title }} <span class="count">{{ store.visible()[col.id].length }}</span></h2>
+        <span class="col-actions">
+          <button class="icon" title="Sort by priority" (click)="store.sortByPriority(col.id)">⇅</button>
+          @if (col.id === 'done' && store.visible().done.length) {
+            <button class="icon" title="Clear done" (click)="store.clearDone()">🧹</button>
+          }
+          <button class="icon" title="Add task" (click)="openNew(col.id)">＋</button>
+        </span>
+      </header>
+
+      <div
+        class="list"
+        cdkDropList
+        [cdkDropListData]="store.visible()[col.id]"
+        (cdkDropListDropped)="drop($event, col.id)"
+      >
+        @for (task of store.visible()[col.id]; track task.id) {
+          <tf-task-card
+            cdkDrag
+            [cdkDragData]="task"
+            [task]="task"
+            [done]="col.id === 'done'"
+            (edit)="openEdit($event)"
+            (remove)="confirmRemove($event)"
+            (tagClick)="toggleTag($event)"
+          >
+            <div *cdkDragPlaceholder class="placeholder"></div>
+          </tf-task-card>
+        } @empty {
+          <p class="empty">{{ store.isFiltered() ? 'No matching tasks' : 'Drop tasks here' }}</p>
+        }
+      </div>
+    </section>
+  }
+</main>
+
+<footer class="foot">
+  Drag cards between columns · double-click to edit · saved in your browser ·
+  <button class="link" (click)="store.resetToSample()">reset sample board</button>
+</footer>
+
+<tf-task-dialog
+  [editing]="editing()"
+  [initialColumn]="dialogColumn()"
+  (saved)="onSaved($event)"
+  (closed)="editing.set(null)"
+/>
