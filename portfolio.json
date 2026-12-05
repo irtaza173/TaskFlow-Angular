@@ -1,0 +1,16 @@
+{
+  "$schema_note": "Read by irtaza-portfolio.vercel.app. Delete this file to hide the project there.",
+  "show": true,
+  "order": 7,
+  "title": "TaskFlow",
+  "subtitle": "Kanban board",
+  "description": "A fast Kanban board with drag and drop, filters, due-date cues and priority sorting, built on Angular signals and the CDK.",
+  "tags": [
+    "Angular 22",
+    "Signals",
+    "CDK Drag & Drop"
+  ],
+  "stack": "Angular",
+  "live": "https://irtaza173.github.io/TaskFlow-Angular/",
+  "image": "docs/card.webp"
+}
